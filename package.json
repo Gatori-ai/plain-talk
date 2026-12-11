@@ -1,0 +1,14 @@
+{
+  "name": "plain-talk",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "One file that makes your AI assistant answer in short, clear sentences, with the answer first and no padding.",
+  "type": "module",
+  "bin": { "plain": "bin/plain.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node bin/plain.mjs build",
+    "test": "node --test"
+  }
+}
