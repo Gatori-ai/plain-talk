@@ -70,7 +70,7 @@ Say "students", never "customers".
 
 ## For the assistant
 
-1. Run `node bin/plain.mjs status` to find the installed file and read its dials.
+1. Run `node bin/plain.mjs status --folder "<their project folder>"` to find each installed file and read its dials.
 2. Edit only the lines between the two dials markers in the installed file. Keep one line per dial, and keep the dial's name at the start of the line.
 3. Write the person's wish as a plain instruction to yourself, close to their own words.
 4. Tell them in one line what changed. Follow the new line at once, in this conversation.

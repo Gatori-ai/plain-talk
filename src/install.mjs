@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { NAME, BLOCK_START, BLOCK_END, readSource, render, readDials, withDials } from './forms.mjs';
+import { NAME, BLOCK_START, BLOCK_END, readSource, render, readDials, withDials, markerAt } from './forms.mjs';
 
 // PLAIN_TALK_HOME stands in for the home folder. The tests set it, so they never touch a real one.
 export function home() {
@@ -68,9 +68,9 @@ export const installCursor = (folder, opts) => writeForm(cursorRuleFile(folder),
 export const uninstallCursor = (folder) => removeForm(cursorRuleFile(folder));
 
 function findBlock(text) {
-  const a = text.indexOf(BLOCK_START);
-  const b = text.indexOf(BLOCK_END);
-  if (a === -1 || b === -1 || b < a) return null;
+  const a = markerAt(text, BLOCK_START);
+  const b = markerAt(text, BLOCK_END, a + 1);
+  if (a === -1 || b === -1) return null;
   return { a, b: b + BLOCK_END.length };
 }
 
@@ -155,17 +155,18 @@ function describe(file, fresh, isBlock) {
 
 export function status(folder = process.cwd()) {
   const out = render();
-  const setting = (project) => {
-    try { return JSON.parse(read(claudeSettingsFile(project)) || '{}').outputStyle || null; } catch { return null; }
-  };
+  // Claude Code lets a project's settings.local.json win over its settings.json, and both win over the home settings.
+  const pick = (file) => { try { return JSON.parse(read(file) || '{}').outputStyle || null; } catch { return null; } };
+  const setting = (project) => pick(claudeSettingsFile(project)) || (project ? pick(path.join(claudeFolder(project), 'settings.json')) : null);
   return {
+    folder: expand(folder),
     claudeCode: {
       everywhere: { ...describe(claudeStyleFile(), out.claude), on: setting() === NAME, chosenStyle: setting() },
-      thisFolder: { ...describe(claudeStyleFile(folder), out.claude), on: setting(folder) === NAME, chosenStyle: setting(folder) },
+      inFolder: { ...describe(claudeStyleFile(folder), out.claude), on: setting(folder) === NAME, chosenStyle: setting(folder) },
     },
     codex: { everywhere: describe(agentsFile(codexFolder()), out.agents, true) },
-    agentsFile: { thisFolder: describe(agentsFile(folder), out.agents, true) },
-    cursor: { thisFolder: describe(cursorRuleFile(folder), out.cursor) },
+    agentsFile: { inFolder: describe(agentsFile(folder), out.agents, true) },
+    cursor: { inFolder: describe(cursorRuleFile(folder), out.cursor) },
     found: {
       claudeCodeFolder: fs.existsSync(claudeFolder()),
       codexFolder: fs.existsSync(codexFolder()),

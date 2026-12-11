@@ -32,14 +32,18 @@ Plain Talk is a style for your replies: short, clear sentences, the answer first
 
 The person may give you only the address, github.com/Gatori-ai/plain-talk, and ask you to set it up and turn it on. Do the setup yourself; they should never need to download or unzip anything.
 
-1. Check for Node 20 or later (`node --version`) and git (`git --version`). If Node is missing, skip to "Without Node" below; the style is a text file and installs by hand.
-2. Use the folder they name. If they named none, use a folder named `Plain Talk` in their home folder. Clone into it: `git clone https://github.com/Gatori-ai/plain-talk.git "<folder>"`. Without git, download https://github.com/Gatori-ai/plain-talk/archive/refs/heads/main.zip and unpack it there yourself. Keep the folder afterward: updates and tuning use it.
-3. Work from inside that folder. Run `node bin/plain.mjs status`. It prints where Plain Talk is already installed and which style Claude Code has chosen now.
+1. Check for Node 20 or later (`node --version`) and git (`git --version`). If Node is missing or older than 20, skip to "Without Node" below; the style is a text file and installs by hand.
+2. Use the folder they name. If they named none, use a folder named `Plain Talk` in their home folder. Clone into it: `git clone https://github.com/Gatori-ai/plain-talk.git "<folder>"`. Without git, download https://github.com/Gatori-ai/plain-talk/archive/refs/heads/main.zip and unpack it there yourself. Keep the folder afterward: updates and tuning use it. If the folder is already there from an earlier setup, skip the clone and go to "Update it".
+3. Work from inside that folder. Run `node bin/plain.mjs status --folder "<the person's project folder>"` (leave `--folder` out when they have no project in mind). It prints JSON. What matters here:
+   - `installed: true` on any entry: Plain Talk is already there, and install will update it.
+   - `chosenStyle`: the output style Claude Code uses now, for every project (`everywhere`) and for the named folder (`inFolder`). `null` means the default.
+   - A `note` on an entry: a file with Plain Talk's name is there and is something else. Step 4 says what to do.
+   - `found` only hints at which tools the person has. `false` there never stops the install.
 4. Install the form for the tool you are running in. You know which tool you are; pick that row.
 
    | You are | Run | It takes effect |
    |---|---|---|
-   | Claude Code | `node bin/plain.mjs install --on` | In the next session, or after the person types `/clear` |
+   | Claude Code | `node bin/plain.mjs install --on` | In the next session they start |
    | Codex | `node bin/plain.mjs install --agents ~/.codex` | In the next session, in every project |
    | Cursor | `node bin/plain.mjs install --cursor "<their project folder>"` | In the next chat in that project |
    | Another tool that reads `AGENTS.md` | `node bin/plain.mjs install --agents "<their project folder>"` | In the next session in that project |
@@ -47,11 +51,11 @@ The person may give you only the address, github.com/Gatori-ai/plain-talk, and a
 
    Notes on the rows:
    - **Claude Code.** `install` puts the style in the person's output-styles folder for every project. `--on` chooses it in Claude Code's settings. If `status` showed another style under `chosenStyle`, tell the person that Plain Talk takes its place, and name the one it replaces. For one project only, run `node bin/plain.mjs install --project "<their project folder>" --on`.
-   - **Codex.** `~/.codex/AGENTS.md` is the file Codex reads in every project. The block goes at the end of it, between `<!-- plain-talk: start -->` and `<!-- plain-talk: end -->`. Everything else in the file stays as it was.
+   - **Codex.** `~/.codex/AGENTS.md` is the file Codex reads in every project. The block goes at the end of it, between `<!-- plain-talk: start -->` and `<!-- plain-talk: end -->`. Everything else in the file stays as it was. The installer reads `~` as the home folder itself, so the folder works quoted or bare.
    - **Cursor.** The rule covers one project. For every project, give the person the text below the line in `PROMPT.md` to paste into Cursor's settings, under Rules, in the user rules box.
    - If the command prints "Stopped", a file with the same name is already there and is something else. Tell the person what you found and ask before you run it again with `--force`. A copy of their file is saved beside it first.
-5. Tell the person, in three lines at most: what you installed and where, when it takes effect, and that "turn Plain Talk off" or "make it warmer" are things they can say to you any time.
-6. Show the difference now. Read `styles/plain-talk.md` and answer in that style for the rest of this session, starting with this reply. If the person asked a question along with the setup, answer it in the style. If they asked nothing, invite one question, any question they would normally ask, and answer it in the style. One pair from `examples/` works as a second illustration when they want to see more.
+5. Report the setup in a few short lines, at the top of your reply: what you installed, where in everyday words ("in Claude Code's settings folder", with the path once), when it takes effect, the style it replaced if there was one, and that "turn Plain Talk off" or "make it warmer" are things they can say to you any time.
+6. Show the difference in the same reply. Read `styles/plain-talk.md` and write in that style for the rest of this session, starting with the report in step 5. It governs your replies now, even when the session started under another style. If the person asked a question along with the setup, answer it below the report. If they asked nothing, invite one question, any question they would normally ask, and answer it in the style. When they want to see more, show one pair from `examples/`. The facts in those examples are made up; carry none of them into an answer about the person's own business.
 
 ### Without Node
 
@@ -69,7 +73,7 @@ Never replace a file that is already there without telling the person first.
 
 The person changes the style by telling you what they want: "too blunt", "more detail on money questions", "call them students". Read `TUNE.md`, then:
 
-1. Run `node bin/plain.mjs status`. It lists each installed file and its dials.
+1. Run `node bin/plain.mjs status --folder "<their project folder>"`. It lists each installed file and its dials.
 2. In the installed file (the one under their home folder or their project, never the copy in `styles/`), edit the matching line between `<!-- plain-talk dials: start -->` and `<!-- plain-talk dials: end -->`. Keep one line per dial with the dial's name at the start.
 3. Tell them in one line what changed, and answer that way at once.
 
@@ -77,7 +81,7 @@ The person changes the style by telling you what they want: "too blunt", "more d
 
 ## Update it
 
-From inside this folder: `git pull`, then run the same install command as before. The style is replaced with the new version and the person's dials are written back. The command prints "The dials you changed are kept" when there were any.
+From inside this folder: `git pull`, then run the same install command as before. The style is replaced with the new version and the person's dials are written back. The command prints "The dials you changed are kept" when there were any. When the update came out of a setup request, finish with steps 5 and 6 of "Set up from the link".
 
 ## Remove it
 

@@ -94,7 +94,7 @@ node bin/plain.mjs install --project         Claude Code, this project only
 node bin/plain.mjs install --agents <folder> add the block to AGENTS.md in a folder
 node bin/plain.mjs install --cursor <folder> write the Cursor rule in a folder
 node bin/plain.mjs uninstall                 take it out (same flags as install)
-node bin/plain.mjs status                    where it is installed, with your dials
+node bin/plain.mjs status                    where it is installed, with your dials (--folder <folder> looks at one project)
 node bin/plain.mjs build                     write every form again from the source
 node bin/plain.mjs check <file>              words and marks to fix in a piece of writing
 ```

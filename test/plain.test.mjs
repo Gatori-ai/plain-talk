@@ -134,6 +134,8 @@ test('a settings file that is not JSON is left alone', () => {
   assert.equal(inst.turnOn(project).action, 'unreadable');
   assert.equal(read(file), '{ // a comment\n "theme": "dark" }');
   assert.equal(path.basename(file), 'settings.local.json');
+  fs.writeFileSync(path.join(path.dirname(file), 'settings.json'), JSON.stringify({ outputStyle: 'Learning' }));
+  assert.equal(inst.status(project).claudeCode.inFolder.chosenStyle, 'Learning');
 });
 
 test('uninstall removes the style', () => {
@@ -165,7 +167,7 @@ test('the AGENTS.md block is added once, updated in place and removed cleanly', 
   assert.ok(now.includes('### Answer first') && !now.includes('### Old'));
   assert.equal(forms.readDials(now), mine);
   assert.ok(now.startsWith(theirs) && now.includes('## After the block\n\nTheir later notes.'));
-  assert.equal(inst.status(folder).agentsFile.thisFolder.installed, true);
+  assert.equal(inst.status(folder).agentsFile.inFolder.installed, true);
 
   assert.equal(inst.uninstallAgents(folder).action, 'removed');
   assert.equal(read(file), `${theirs}\n## After the block\n\nTheir later notes.\n`);
@@ -187,7 +189,7 @@ test('the Cursor rule installs into a project and comes out again', () => {
   const r = inst.installCursor(folder);
   assert.equal(r.file, path.join(folder, '.cursor', 'rules', 'plain-talk.mdc'));
   assert.equal(read(r.file), forms.render().cursor);
-  assert.equal(inst.status(folder).cursor.thisFolder.installed, true);
+  assert.equal(inst.status(folder).cursor.inFolder.installed, true);
   assert.equal(inst.uninstallCursor(folder).action, 'removed');
 });
 
@@ -207,6 +209,9 @@ test('the command line installs, reports and uninstalls inside the scratch home'
   assert.equal(status.claudeCode.everywhere.installed, true);
   assert.equal(status.claudeCode.everywhere.on, true);
   assert.deepEqual(status.formsOutOfStep, []);
+  // This folder's own AGENTS.md mentions the markers in passing. That is no installed block.
+  assert.deepEqual(status.agentsFile.inFolder, { file: path.join(REPO, 'AGENTS.md'), installed: false });
+  assert.equal(JSON.parse(cli(['status', '--folder', scratch]).stdout).folder, scratch);
 
   const off = cli(['uninstall']);
   assert.match(off.stdout, /Removed the Plain Talk style/);

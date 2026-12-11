@@ -71,16 +71,26 @@ export function outOfStep(repo = REPO) {
 }
 
 // The reader's dial lines inside a form, or null when the form has none.
+// A marker counts only when it has a line to itself, so a document that mentions one in passing is left alone.
+export function markerAt(text, marker, from = 0) {
+  for (let i = text.indexOf(marker, from); i !== -1; i = text.indexOf(marker, i + 1)) {
+    const before = i === 0 || text[i - 1] === '\n';
+    const after = i + marker.length === text.length || text[i + marker.length] === '\n';
+    if (before && after) return i;
+  }
+  return -1;
+}
+
 export function readDials(text) {
-  const a = text.indexOf(DIALS_START);
-  const b = text.indexOf(DIALS_END);
-  if (a === -1 || b === -1 || b < a) return null;
+  const a = markerAt(text, DIALS_START);
+  const b = markerAt(text, DIALS_END, a + 1);
+  if (a === -1 || b === -1) return null;
   return text.slice(a + DIALS_START.length, b).trim();
 }
 
 export function withDials(text, dials) {
-  const a = text.indexOf(DIALS_START);
-  const b = text.indexOf(DIALS_END);
+  const a = markerAt(text, DIALS_START);
+  const b = markerAt(text, DIALS_END, a + 1);
   if (a === -1 || b === -1 || dials === null) return text;
   return `${text.slice(0, a)}${DIALS_START}\n${dials}\n${text.slice(b)}`;
 }

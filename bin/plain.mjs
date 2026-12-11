@@ -16,14 +16,15 @@ const HELP = `Plain Talk
   node bin/plain.mjs install --agents <folder>       Codex, Cursor and others: add the block to AGENTS.md in <folder>
   node bin/plain.mjs install --cursor <folder>       Cursor: write .cursor/rules/plain-talk.mdc in <folder>
   node bin/plain.mjs uninstall [same flags]          take it out again
-  node bin/plain.mjs status                          where Plain Talk is installed, as JSON, with the dials
+  node bin/plain.mjs status [--folder <folder>]      where Plain Talk is installed, as JSON, with the dials
   node bin/plain.mjs build                           write every form again from source/plain-talk.md
   node bin/plain.mjs check <file>                    words and marks to fix in a piece of writing
 
 --on also chooses the style in Claude Code's settings, so the next session uses it.
 --force replaces a file with the same name that is something else. A copy is saved beside it first.
 Running install a second time updates the style and keeps the dials the reader changed.
-For Codex in every project, the folder is ~/.codex.`;
+For Codex in every project, the folder is ~/.codex. A folder may start with ~, quoted or bare.
+status looks at the home folder and at one project folder: the one you name, or the current one.`;
 
 function flags(args) {
   const out = { _: [] };
@@ -102,9 +103,9 @@ try {
         if (on.action === 'on') console.log(`Turned on in ${on.file}${on.was ? ` (the style was "${on.was}" before)` : ''}.`);
         else if (on.action === 'unchanged') console.log(`Already turned on in ${on.file}.`);
         else console.log(`Could not read ${on.file} as JSON, so it was left alone. Turn the style on by hand:`);
-        if (on.action !== 'unreadable') { console.log('Claude Code reads the style when a session starts. Start a new session, or type /clear, and it answers in Plain Talk.'); break; }
+        if (on.action !== 'unreadable') { console.log('Claude Code reads the style when a session starts. Start a new session and it answers in Plain Talk.'); break; }
       }
-      console.log(`To turn it on: in Claude Code type /config, choose "Output style", then "${NAME}".\nOr run this command again with --on, which sets "outputStyle": "${NAME}" in Claude Code's settings.\nClaude Code reads the style when a session starts, so start a new session or type /clear afterward.`);
+      console.log(`To turn it on: in Claude Code type /config, choose "Output style", then "${NAME}".\nOr run this command again with --on, which sets "outputStyle": "${NAME}" in Claude Code's settings.\nClaude Code reads the style when a session starts, so start a new session afterward.`);
       break;
     }
     case 'uninstall': {
